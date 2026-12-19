@@ -80,7 +80,7 @@ export class OttuneLedgerStore {
         id TEXT PRIMARY KEY,
         account_code TEXT NOT NULL UNIQUE,
         wallet_id TEXT UNIQUE REFERENCES wallets(id) ON DELETE RESTRICT,
-        account_type TEXT NOT NULL CHECK (account_type IN ('USER_ASSET', 'SYSTEM_ISSUANCE', 'SYSTEM_FEE', 'SYSTEM_ESCROW', 'SYSTEM_REFUND')),
+        account_type TEXT NOT NULL CHECK (account_type IN ('USER_ASSET', 'USER_CASH', 'SYSTEM_ISSUANCE', 'SYSTEM_FEE', 'SYSTEM_ESCROW', 'SYSTEM_REFUND')),
         currency TEXT NOT NULL DEFAULT 'OTT_CREDIT',
         created_at TEXT NOT NULL
       );
@@ -88,7 +88,7 @@ export class OttuneLedgerStore {
       CREATE TABLE IF NOT EXISTS ledger_journals (
         id TEXT PRIMARY KEY,
         reference TEXT NOT NULL UNIQUE,
-        journal_type TEXT NOT NULL CHECK (journal_type IN ('PURCHASE', 'TRANSFER', 'REFUND', 'REVERSAL')),
+        journal_type TEXT NOT NULL CHECK (journal_type IN ('PURCHASE', 'TRANSFER', 'REFUND', 'REVERSAL', 'EXCHANGE_FUNDS_DEPOSIT', 'EXCHANGE_ESCROW_LOCK', 'EXCHANGE_ESCROW_RELEASE', 'EXCHANGE_SETTLEMENT', 'EXCHANGE_FEE', 'CONNECT_ESCROW_LOCK', 'CONNECT_ESCROW_RELEASE', 'CONNECT_SETTLEMENT', 'CONNECT_REVERSAL', 'PAY_AUTH_LOCK', 'PAY_AUTH_RELEASE', 'PAY_CAPTURE', 'PAY_REFUND')),
         description TEXT NOT NULL DEFAULT '',
         metadata TEXT NOT NULL DEFAULT '{}',
         created_at TEXT NOT NULL
@@ -118,7 +118,7 @@ export class OttuneLedgerStore {
       CREATE TABLE IF NOT EXISTS transactions (
         id TEXT PRIMARY KEY,
         reference TEXT NOT NULL UNIQUE,
-        type TEXT NOT NULL CHECK (type IN ('PURCHASE', 'TRANSFER', 'REFUND', 'REVERSAL')),
+        type TEXT NOT NULL CHECK (type IN ('PURCHASE', 'TRANSFER', 'REFUND', 'REVERSAL', 'EXCHANGE_BUY', 'EXCHANGE_SELL', 'CONNECT_ALLOCATION', 'CONNECT_REVERSAL', 'PAY_PAYMENT', 'PAY_REFUND')),
         status TEXT NOT NULL CHECK (status IN ('PENDING', 'COMPLETED', 'FAILED', 'REFUNDED')),
         sender_wallet_id TEXT REFERENCES wallets(id) ON DELETE RESTRICT,
         recipient_wallet_id TEXT REFERENCES wallets(id) ON DELETE RESTRICT,
@@ -204,6 +204,10 @@ export class OttuneLedgerStore {
       ['SYS:FEE', 'SYSTEM_FEE'],
       ['SYS:ESCROW', 'SYSTEM_ESCROW'],
       ['SYS:REFUND', 'SYSTEM_REFUND'],
+      ['SYS:CONNECT_ESCROW', 'SYSTEM_ESCROW'],
+      ['SYS:CONNECT_SETTLED', 'SYSTEM_REFUND'],
+      ['SYS:PAY_ESCROW', 'SYSTEM_ESCROW'],
+      ['SYS:PAY_FEE', 'SYSTEM_FEE'],
     ] as const;
 
     const insertSys = this.db.prepare(
@@ -213,6 +217,14 @@ export class OttuneLedgerStore {
     for (const [code, type] of sysAccounts) {
       insertSys.run(crypto.randomUUID(), code, type, ts);
     }
+  }
+
+  getDatabase(): DatabaseSync {
+    return this.db;
+  }
+
+  runInImmediateTx<T>(fn: () => T): T {
+    return this.withImmediateTx(fn);
   }
 
   private withImmediateTx<T>(fn: () => T): T {
@@ -1139,11 +1151,20 @@ export class OttuneLedgerStore {
       .get() as { net_issued: number };
 
     const circulatingRow = this.db
-      .prepare(`SELECT COALESCE(SUM(available_credits), 0) AS total_circulating FROM wallets`)
+      .prepare(`SELECT COALESCE(SUM(available_credits + pending_credits), 0) AS total_circulating FROM wallets`)
       .get() as { total_circulating: number };
 
+    const sysSettledAndFeesRow = this.db
+      .prepare(
+        `SELECT COALESCE(SUM(CASE WHEN le.direction = 'CREDIT' THEN le.amount ELSE -le.amount END), 0) AS sys_bal
+         FROM ledger_entries le
+         JOIN ledger_accounts la ON la.id = le.account_id
+         WHERE la.account_code IN ('SYS:PAY_FEE', 'SYS:CONNECT_SETTLED')`,
+      )
+      .get() as { sys_bal: number };
+
     const totalSystemIssuance = Number(issuanceRow.net_issued);
-    const totalUserCirculating = Number(circulatingRow.total_circulating);
+    const totalUserCirculating = Number(circulatingRow.total_circulating) + Number(sysSettledAndFeesRow.sys_bal);
 
     return {
       walletId: wallet.walletId,

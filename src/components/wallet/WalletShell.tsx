@@ -5,8 +5,12 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   ArrowDownLeft,
+  ArrowLeftRight,
   ArrowUpRight,
   Clock,
+  Code2,
+  CreditCard,
+  Layers,
   LayoutGrid,
   LogOut,
   Moon,
@@ -31,6 +35,10 @@ const NAV_ITEMS = [
   { href: '/wallet/receive', label: 'Receive', icon: ArrowDownLeft },
   { href: '/wallet/scan', label: 'Scan QR', icon: QrCode },
   { href: '/wallet/transactions', label: 'History', icon: Clock },
+  { href: '/exchange', label: 'Exchange', icon: ArrowLeftRight },
+  { href: '/connect', label: 'Connect', icon: Layers },
+  { href: '/pay', label: 'Pay', icon: CreditCard },
+  { href: '/developers', label: 'SDK', icon: Code2 },
 ];
 
 export function WalletShell({ profile, children }: WalletShellProps) {

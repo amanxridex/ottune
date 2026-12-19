@@ -1,0 +1,144 @@
+openapi: 3.1.0
+info:
+  title: Ottune Merchant & Connect API
+  version: 1.0.0
+  description: >
+    Standardized developer API for Ottune Pay V1 (sandbox) and public read-only
+    Ottune Connect V1 catalog/pricing endpoints. All monetary values and credit
+    quantities use exact integers.
+servers:
+  - url: http://localhost:3000
+    description: Local sandbox server
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Sandbox merchant secret key (ot_sbx_...)
+paths:
+  /api/v1/pay/payment-intents:
+    post:
+      summary: Create a payment intent
+      responses:
+        "201":
+          description: Payment intent created with hosted checkoutUrl
+        "401":
+          description: Unauthorized
+  /api/v1/pay/payment-intents/{id}:
+    get:
+      summary: Retrieve a payment intent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Payment intent details
+        "403":
+          description: Cross-merchant access forbidden
+        "404":
+          description: Not found
+  /api/v1/pay/payment-intents/{id}/capture:
+    post:
+      summary: Capture an authorized payment intent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Payment captured atomically
+        "409":
+          description: Invalid state or duplicate capture
+  /api/v1/pay/payment-intents/{id}/cancel:
+    post:
+      summary: Cancel a payment intent and release reserved credits
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Cancelled
+  /api/v1/pay/payment-intents/{id}/refund:
+    post:
+      summary: Issue a full or partial refund
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "201":
+          description: Refund completed
+        "409":
+          description: Duplicate refund or invalid state
+        "422":
+          description: Refund exceeds remaining amount
+  /api/v1/pay/payment-links:
+    get:
+      summary: List merchant payment links
+      responses:
+        "200":
+          description: List of payment links
+    post:
+      summary: Create a reusable or one-time payment link
+      responses:
+        "201":
+          description: Created payment link
+  /api/v1/pay/balance:
+    get:
+      summary: Get merchant shared wallet balance
+      responses:
+        "200":
+          description: Merchant OTT balance
+  /api/v1/pay/transactions:
+    get:
+      summary: List merchant payment intents and settlements
+      responses:
+        "200":
+          description: Merchant transactions and settlements
+  /api/v1/pay/webhooks/endpoints:
+    get:
+      summary: List webhook endpoints and delivery logs
+      responses:
+        "200":
+          description: Endpoints and deliveries
+    post:
+      summary: Register a webhook endpoint (SSRF-validated)
+      responses:
+        "201":
+          description: Webhook endpoint registered
+        "400":
+          description: Unsafe webhook URL rejected
+  /api/connect/providers:
+    get:
+      summary: List AI providers and capabilities
+      security: []
+      responses:
+        "200":
+          description: Provider registry
+  /api/connect/providers/{id}:
+    get:
+      summary: Get single provider details and models
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Provider details
+  /api/connect/pricing:
+    get:
+      summary: List immutable pricing snapshots and active FX rate
+      security: []
+      responses:
+        "200":
+          description: Pricing snapshots

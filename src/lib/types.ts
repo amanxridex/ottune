@@ -1,5 +1,15 @@
 export type WalletStatus = 'ACTIVE' | 'FROZEN' | 'CLOSED';
-export type TransactionType = 'PURCHASE' | 'TRANSFER' | 'REFUND' | 'REVERSAL';
+export type TransactionType =
+  | 'PURCHASE'
+  | 'TRANSFER'
+  | 'REFUND'
+  | 'REVERSAL'
+  | 'EXCHANGE_BUY'
+  | 'EXCHANGE_SELL'
+  | 'CONNECT_ALLOCATION'
+  | 'CONNECT_REVERSAL'
+  | 'PAY_PAYMENT'
+  | 'PAY_REFUND';
 export type TransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED' | 'REFUNDED';
 export type PaymentOrderStatus = 'CREATED' | 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
 

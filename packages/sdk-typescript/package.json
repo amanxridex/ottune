@@ -1,0 +1,25 @@
+{
+  "name": "@ottune/sdk",
+  "version": "1.0.0",
+  "description": "Official TypeScript/JavaScript SDK for Ottune Pay, Merchant APIs, Webhooks, and Ottune Connect (provisional package name).",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": ["dist", "README.md", "CHANGELOG.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}

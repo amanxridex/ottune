@@ -1,0 +1,12 @@
+{
+  "name": "@ottune/react",
+  "version": "1.0.0",
+  "description": "Browser-safe React components for Ottune Pay hosted checkout (never requires secret API keys).",
+  "type": "module",
+  "main": "./src/index.tsx",
+  "types": "./src/index.tsx",
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "private": true
+}

@@ -2,10 +2,10 @@ import Link from 'next/link';
 
 const OTTUNE_BUTTONS = [
   { name: 'Ottune Wallet', description: 'Own AI compute.', primary: true, href: '/wallet' },
-  { name: 'Ottune Exchange', description: 'Buy and sell compute.' },
-  { name: 'Ottune Pay', description: 'Pay for AI services.' },
-  { name: 'Ottune Connect', description: 'Connect AI platforms.' },
-  { name: 'Ottune SDK', description: 'Power third-party applications.' },
+  { name: 'Ottune Exchange', description: 'Buy and sell compute.', href: '/exchange' },
+  { name: 'Ottune Pay', description: 'Pay for AI services.', href: '/pay' },
+  { name: 'Ottune Connect', description: 'Connect AI platforms.', href: '/connect' },
+  { name: 'Ottune SDK', description: 'Power third-party applications.', href: '/developers' },
 ];
 
 export default function HomePage() {
